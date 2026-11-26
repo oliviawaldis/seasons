@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Seasonal Edit</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Seasonal Edit"><meta name="theme-color" content="#f4f5f7"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}body{margin:0}[hidden]{display:none!important}</style>
+<style>
+/* Layout: single column, phone first. Home is a swatch book of 12 seasons. Result has a color band, tabs per shopping category, and a saved list. */
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --fg: #14171c;
+  --muted: #5d6672;
+  --line: #dde1e7;
+  --ink: #14171c;
+  --on-ink: #ffffff;
+  --season: #14171c;
+  --on-season: #ffffff;
+  --font-display: "Familjen Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101216;
+    --surface: #181b21;
+    --fg: #eceef2;
+    --muted: #98a1ad;
+    --line: #2a2f37;
+    --ink: #eceef2;
+    --on-ink: #101216;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101216;
+  --surface: #181b21;
+  --fg: #eceef2;
+  --muted: #98a1ad;
+  --line: #2a2f37;
+  --ink: #eceef2;
+  --on-ink: #101216;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.45; }
+.app {
+  max-width: 32rem;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-block: 1.25rem 2.5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -0.015em; }
+h1 { font-size: 2.4rem; line-height: 1.02; font-weight: 700; }
+h2 { font-size: 1.5rem; line-height: 1.15; font-weight: 700; }
+h3 { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-family: var(--font-body); }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.mono { font-variant-numeric: tabular-nums; }
+
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.btn {
+  border: 0; border-radius: 0.875rem; padding: 0.95rem 1.2rem;
+  background: var(--season); color: var(--on-season);
+  font-family: var(--font-display); font-weight: 700; font-size: 1.05rem;
+}
+.btn.ink { background: var(--ink); color: var(--on-ink); }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); font-weight: 500; font-family: var(--font-body); font-size: 0.9rem; padding: 0.6rem 0.9rem; border-radius: 999px; }
+.linkish { background: none; border: 0; padding: 0.4rem 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 0.9rem; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; min-height: 2.2rem; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; }
+
+/* Home */
+.hero { display: flex; flex-direction: column; gap: 0.75rem; }
+.hero p { max-width: 28rem; }
+.picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.fam { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-align: center; }
+.chip { display: flex; flex-direction: column; gap: 0.35rem; align-items: stretch; background: none; border: 0; padding: 0; text-align: center; min-width: 0; }
+.chip .blk { display: block; height: 3.6rem; border-radius: 0.75rem; border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); }
+.chip span.lbl { font-size: 0.78rem; line-height: 1.2; }
+
+/* Quiz */
+.bar { height: 0.35rem; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--ink); border-radius: 999px; }
+.opts { display: flex; flex-direction: column; gap: 0.6rem; }
+.opt { text-align: left; padding: 1rem 1.1rem; border-radius: 0.875rem; border: 1px solid var(--line); background: var(--surface); font-size: 1rem; }
+.opt:active { background: color-mix(in srgb, var(--fg) 6%, var(--surface)); }
+.qnum { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.04em; }
+
+/* Result */
+.band { display: flex; height: 3.4rem; border-radius: 0.9rem; overflow: hidden; border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); }
+.band i { flex: 1; }
+.traits { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.trait { font-size: 0.78rem; padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.tabs { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.2rem; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; padding: 0.55rem 0.95rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 0.9rem; }
+.tab[aria-selected="true"] { background: var(--season); color: var(--on-season); border-color: transparent; font-weight: 600; }
+.panel { display: flex; flex-direction: column; gap: 1.1rem; }
+.group { display: flex; flex-direction: column; gap: 0.5rem; }
+.item { display: flex; align-items: center; gap: 0.85rem; padding: 0.7rem; border-radius: 0.9rem; background: var(--surface); border: 1px solid var(--line); }
+.sw { position: relative; overflow: hidden; flex: 0 0 auto; width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+.sw.skip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--fg) calc(50% - 1.5px), var(--fg) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
+.meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.meta b { font-weight: 600; font-size: 0.98rem; }
+.meta span { font-size: 0.8rem; color: var(--muted); }
+.meta code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.02em; }
+.save { flex: 0 0 auto; border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 0.4rem 0.8rem; font-size: 0.82rem; color: var(--fg); }
+.save[aria-pressed="true"] { background: var(--season); color: var(--on-season); border-color: transparent; }
+.tag { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-right: 0.3rem; }
+.note { padding: 0.9rem 1rem; border-radius: 0.9rem; background: color-mix(in srgb, var(--season) 12%, var(--surface)); border: 1px solid var(--line); font-size: 0.92rem; }
+.note b { font-weight: 600; }
+.fine { font-size: 0.8rem; color: var(--muted); }
+.empty { padding: 1.2rem; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 0.9rem; font-size: 0.92rem; }
+.picklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+
+/* Shade checker */
+:root { --good: #1f7a46; --warn: #8f610c; --bad: #b4332a; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --good: #58cf92; --warn: #e6b85a; --bad: #ff8577; }
+}
+:root[data-theme="dark"] { --good: #58cf92; --warn: #e6b85a; --bad: #ff8577; }
+.check { display: flex; flex-direction: column; gap: 1rem; }
+.lbl2 { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.field { display: flex; gap: 0.6rem; align-items: center; }
+.field input[type="color"] { flex: 0 0 auto; width: 3.2rem; height: 3.2rem; padding: 0.15rem; box-sizing: border-box; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--surface); cursor: pointer; }
+.field input[type="text"] { flex: 1; min-width: 0; box-sizing: border-box; padding: 0.8rem 0.9rem; border-radius: 0.75rem; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; }
+.field input[type="text"]:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.filebtn { position: relative; display: block; text-align: center; cursor: pointer; }
+.filebtn:focus-within { outline: 3px solid var(--fg); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+#photo { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 0.75rem; border: 1px solid var(--line); cursor: crosshair; touch-action: manipulation; }
+.verdict { display: flex; flex-direction: column; gap: 0.85rem; padding: 1rem; border-radius: 0.9rem; border: 1px solid var(--line); background: var(--surface); }
+.pill { align-self: flex-start; padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: color-mix(in srgb, var(--vc) 16%, var(--surface)); color: var(--vc); border: 1px solid color-mix(in srgb, var(--vc) 40%, transparent); }
+.pair { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+.duo { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.duo .sw { width: 3.4rem; height: 3.4rem; }
+.duo .fine { max-width: 9rem; }
+
+/* Scan a shade */
+.scanbtns { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.scanbtns .filebtn { flex: 1 1 9rem; }
+.cats { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.cat { padding: 0.45rem 0.85rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg); font-size: 0.88rem; }
+.cat[aria-pressed="true"] { background: var(--season); color: var(--on-season); border-color: transparent; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cchip { width: 2.8rem; height: 2.8rem; border-radius: 50%; padding: 0; border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); }
+</style></head>
+<body>
+<main class="app" id="app"></main>
+
+<script>
+(function () {
+  function P(s) {
+    return s.split(';').map(function (x) {
+      var p = x.split('|');
+      return { n: p[0], h: p[1], t: p[2] || '' };
+    });
+  }
+
+  var SEASONS = [
+    { id: 'light-spring', fam: 'Spring', name: 'Light Spring', tag: 'Fresh, warm and light, like peach sorbet.',
+      found: 'Look for a warm or golden undertone in a light depth. Sheer to light coverage suits you better than full coverage.',
+      neu: 'Ivory|#F5EBD7;Warm camel|#C9A57A;Light khaki|#BDB08A',
+      col: 'Peach|#FFB38A;Coral pink|#F78F84;Aqua|#7FD1C7;Buttercup|#F6D66B;Leaf green|#9BCB6B;Warm periwinkle|#8D9AE0',
+      avoid: 'Black|#111111;Burgundy|#6A1F2E;Icy grey|#B9C2CC',
+      mk: 'Sheer apricot|#F4A27A|Gloss or tinted balm;Warm coral pink|#EE7F7A|Cream formula;Soft peach|#F7B79A|Cream or sheer powder;Champagne and warm taupe|#C9A98A|Brown mascara over black',
+      acc: 'Yellow or rose gold|#D9AE5E|Warm metals;Turquoise|#43B5A8;Pearl|#F2E8D8;Coral|#F27D6B',
+      hair: 'Golden blonde|#D9B16A;Honey light brown|#A67B4B;Strawberry blonde|#D69A74',
+      skip: 'Ash platinum|#D8D8D0|Turns grey on you;Blue black|#10141F|Too harsh' },
+    { id: 'warm-spring', fam: 'Spring', name: 'Warm Spring', tag: 'Golden, sunny and vivid.',
+      found: 'Look for a golden or yellow undertone in a medium depth. Radiant finishes work well.',
+      neu: 'Cream|#F2E4C3;Golden tan|#C89B5E;Warm olive|#8B8446',
+      col: 'Tomato red|#E0483B;Tangerine|#F28A2E;Sunny yellow|#F4C430;Turquoise|#25B5A8;Grass green|#6FB542',
+      avoid: 'Black|#111111;Dusty mauve|#A98A97;Cool grey|#8D96A0',
+      mk: 'Orange red|#E4573D|Satin or cream;Warm coral|#EE7A5E;Apricot|#F59E6B|Cream blush;Gold bronze|#B98A3E|Shimmer works here',
+      acc: 'Yellow gold|#D4A33A|Warm metals;Turquoise|#25B5A8;Amber|#D98E2B;Coral|#EF6F52',
+      hair: 'Golden brown|#9A6A38;Copper|#B5602F;Warm blonde|#D3A24F',
+      skip: 'Ash brown|#5B5149|Looks flat on you;Violet black|#1E1426|Too cool' },
+    { id: 'bright-spring', fam: 'Spring', name: 'Bright Spring', tag: 'Clear, vivid and high energy.',
+      found: 'Look for a neutral-warm, clean undertone in medium depth. Choose luminous finishes that keep your skin looking clear.',
+      neu: 'Warm white|#FAF3E3;Dark navy|#1C2A44;Camel|#C49A6C',
+      col: 'Hot coral|#FF5A4E;Bright turquoise|#00B8C4;Lemon|#FFE14D;Kelly green|#2DB84D;Fuchsia|#E0368A',
+      avoid: 'Dusty rose|#C79C9A;Mustard|#B58B2A;Muddy brown|#6B5846',
+      mk: 'Poppy red|#E83A32|Clean, saturated;Bright coral pink|#F2607A;Vivid peach pink|#F58A7A;Teal and bright brown|#1E8F8F|Use a colored liner',
+      acc: 'Polished yellow gold|#E0B040|Bright silver also works;Bright turquoise|#00B8C4;Fuchsia pink|#E0368A;Citrine|#F2C230',
+      hair: 'Rich chestnut|#7A4A2B;Golden brown|#946032;Bright copper|#C4581F',
+      skip: 'Mousy ash|#6E665F|Dulls your contrast;Flat jet black|#0C0C10|Unless it is your natural color' },
+    { id: 'light-summer', fam: 'Summer', name: 'Light Summer', tag: 'Soft, cool and airy.',
+      found: 'Look for a pink or neutral-cool undertone in a light depth. Keep coverage sheer.',
+      neu: 'Soft white|#F4F1EE;Dove grey|#B8BEC6;Rose beige|#CBB0A6',
+      col: 'Powder pink|#F2B8C6;Periwinkle|#9CA9E0;Mint|#A5D8C6;Lavender|#BBA6DC;Soft raspberry|#D96B8E',
+      avoid: 'Black|#101010;Orange|#E8742A;Rust|#A9522E',
+      mk: 'Rose pink|#E58AA0|Sheer or satin;Soft berry|#C45A7C;Cool pink|#F0A5B5|Powder blush;Taupe and lilac|#A394A6',
+      acc: 'Silver or rose gold|#C0C4CC|Cool or pink metals;Rose quartz|#F0C4CF;Pearl|#F2EEE9;Light amethyst|#B99BD8',
+      hair: 'Cool light brown|#9B7F6A;Ash blonde|#CDB898;Soft beige blonde|#D8C4A4',
+      skip: 'Brassy gold|#D8A93F|Clashes with your coloring;Jet black|#0C0C10|Too heavy' },
+    { id: 'cool-summer', fam: 'Summer', name: 'Cool Summer', tag: 'Cool, rosy and refined.',
+      found: 'Look for a pink or cool-neutral undertone in a medium depth.',
+      neu: 'Soft white|#F2F0F0;Slate grey|#6C7A89;Soft navy|#2F3E5C',
+      col: 'Rose|#C95D7E;Cornflower blue|#5F82C9;Raspberry|#B53B6B;Sea green|#4C9A8E;Plum|#7A4B78',
+      avoid: 'Orange|#E8742A;Golden yellow|#E3B23C;Camel|#B98B55',
+      mk: 'Blue pink|#D4547D|Cream or satin;Raspberry|#A93A62;Rose|#D98098;Grey brown and navy|#5E6E8C',
+      acc: 'Silver or white gold|#C8CDD4|Cool metals;Sapphire|#3560B0;Pink tourmaline|#D26A8E;Pearl|#F1EEEB',
+      hair: 'Cool medium brown|#6B5648;Ash brown|#7A6A5D;Dark cool brown|#3F332F',
+      skip: 'Golden red|#C2662A|Looks orange on you;Brassy blonde|#D6A94A|Pulls warm' },
+    { id: 'soft-summer', fam: 'Summer', name: 'Soft Summer', tag: 'Dusty, blended and quietly elegant.',
+      found: 'Look for a neutral undertone in medium depth. Satin finishes beat both dewy and matte.',
+      neu: 'Soft white|#EFECE6;Greige|#A79F98;Soft charcoal|#4F5258',
+      col: 'Dusty rose|#C48E9B;Blue grey|#7C93A8;Sage|#92A58E;Mauve|#9C7B96;Muted teal|#4F8A8B',
+      avoid: 'Neon coral|#FF5A4E;Pure black|#0E0E0E;Bright orange|#F07C20',
+      mk: 'Rosewood|#B26B75|Blot for a stain;Dusty mauve|#A87388;Muted rose|#D39AA0;Grey brown and smoky plum|#7D6872',
+      acc: 'Antique silver or soft rose gold|#B8B2AD|Brushed finishes;Moonstone|#C9D1D8;Muted amethyst|#8D769F;Jade|#7FA997',
+      hair: 'Neutral ash brown|#7B6A5C;Mushroom blonde|#B9A68E;Dusty light brown|#8D7762',
+      skip: 'Bright copper|#C4581F|Too vivid;Blue black|#10141F|Too stark' },
+    { id: 'soft-autumn', fam: 'Autumn', name: 'Soft Autumn', tag: 'Earthy, mellow and gently warm.',
+      found: 'Look for a warm-neutral or olive undertone in medium depth with a soft finish.',
+      neu: 'Oatmeal|#E2D5BD;Taupe|#A39382;Olive khaki|#8A8660',
+      col: 'Dusty peach|#E3A78A;Sage green|#9BAA83;Muted teal|#4E8B84;Soft terracotta|#C47B5C;Muted gold|#C9A24C',
+      avoid: 'Pure white|#FFFFFF;Icy pink|#F4C8DC;Bright navy|#1F3FA0',
+      mk: 'Rosy nude|#C98273|Satin;Muted terracotta|#B8664F;Soft apricot|#E4A083;Olive and warm brown|#7C7048',
+      acc: 'Brushed gold or antique brass|#C2A05A|Warm metals;Jade|#6FA08B;Tortoiseshell|#8A5A2B;Champagne pearl|#E9DDC8',
+      hair: 'Warm light brown|#8B6A47;Honey caramel|#B08A57;Soft golden brown|#7A5B3C',
+      skip: 'Platinum|#E8E6E0|Too stark;Blue black|#10141F|Too heavy' },
+    { id: 'warm-autumn', fam: 'Autumn', name: 'Warm Autumn', tag: 'Rich, spicy and golden.',
+      found: 'Look for a golden or warm olive undertone in medium to tan depth.',
+      neu: 'Cream|#EFE0BE;Chocolate|#5A3B26;Olive|#6E6B2F',
+      col: 'Rust|#B4532A;Pumpkin|#D9772B;Mustard|#C99A2E;Forest green|#3F6B3A;Teal|#2F7B75',
+      avoid: 'Black|#101010;Icy blue|#BFD7EA;Fuchsia|#D6338A',
+      mk: 'Brick red|#A8402F|Cream or satin;Terracotta|#BF6040;Burnt peach|#D98660;Bronze, copper and olive|#8A6A2E',
+      acc: 'Yellow or antique gold|#C99A2E|Warm metals;Amber|#D98E2B;Turquoise|#2A9C94;Tigers eye|#8A5A1F',
+      hair: 'Chestnut|#6B4328;Copper brown|#8E4F25;Golden auburn|#A25A28',
+      skip: 'Ash blonde|#CFC6B2|Washes you out;Blue black|#10141F|Too cool' },
+    { id: 'deep-autumn', fam: 'Autumn', name: 'Deep Autumn', tag: 'Dark, warm and earthy rich.',
+      found: 'Look for a golden or olive undertone in a deep depth.',
+      neu: 'Warm ivory|#EADCBE;Espresso|#3A2619;Dark olive|#4D4A22',
+      col: 'Brick|#9A3B26;Burnt orange|#C25A1E;Deep teal|#1E5F5C;Pine|#2D5237;Dark gold|#B58A22',
+      avoid: 'Pastel pink|#F4CAD6;Lavender|#C5B5E3;Light grey|#9AA0A6',
+      mk: 'Deep brick|#8E3226|Satin or matte;Warm brown red|#7A2E22;Terracotta|#C8704E;Bronze, deep green and chocolate|#5F4A22',
+      acc: 'Antique gold|#B58A22|Warm metals;Garnet|#8E2A2A;Deep emerald|#1E6B4A;Amber|#C6781F',
+      hair: 'Dark chocolate|#3B2518;Deep auburn|#6B2E1C;Warm espresso|#2E1D14',
+      skip: 'Ash blonde|#CFC6B2|Looks chalky;Silver grey|#B8BCC2|Too cool' },
+    { id: 'deep-winter', fam: 'Winter', name: 'Deep Winter', tag: 'Dark, cool and dramatic.',
+      found: 'Look for a cool or neutral undertone in a deep depth. Skip anything with a yellow cast.',
+      neu: 'Pure white|#FFFFFF;Black|#0F0F12;Charcoal|#34383F',
+      col: 'Emerald|#0E7A55;Royal purple|#5A2D91;Ruby|#B0183B;Deep teal|#0F5F6B;Midnight blue|#16264C',
+      avoid: 'Orange|#E8742A;Beige|#D8C6A5;Mustard|#C99A2E',
+      mk: 'Deep wine|#6B1A33|Matte or satin;Blue red|#B0183B;Deep rose|#B85A75;Charcoal and plum|#4B3A55',
+      acc: 'Silver or white gold|#C8CDD4|Cool metals;Ruby|#B0183B;Emerald|#0E7A55;Onyx|#14141A',
+      hair: 'Blue black|#10141F;Dark espresso|#2A1E1C;Cool dark brown|#3A2B28',
+      skip: 'Golden blonde|#D9B16A|Clashes;Copper|#B5602F|Too warm' },
+    { id: 'cool-winter', fam: 'Winter', name: 'Cool Winter', tag: 'Icy, crisp and saturated.',
+      found: 'Look for a cool undertone in medium to deep depth with a crisp finish.',
+      neu: 'Optic white|#FFFFFF;Black|#0F0F12;Cool grey|#7E8794',
+      col: 'True red|#C8102E;Royal blue|#2748B5;Magenta|#C21E83;Pine green|#12684E;Icy pink|#F4B6D2',
+      avoid: 'Peach|#F6B28D;Olive|#7B7A3C;Warm brown|#8A5A33',
+      mk: 'Blue red|#C8102E|Cream or matte;Cool fuchsia|#C21E83;Cool pink|#D9738F;Slate, navy and silver|#4A5870',
+      acc: 'Silver or platinum|#C8CDD4|Cool metals;Sapphire|#2748B5;Clear crystal|#E6EEF6;Amethyst|#7A4BB0',
+      hair: 'Cool dark brown|#3A2B28;Blue black|#10141F;Burgundy tinted brown|#4A1F2B',
+      skip: 'Golden blonde|#D9B16A|Too warm;Red gold|#C2662A|Looks brassy' },
+    { id: 'bright-winter', fam: 'Winter', name: 'Bright Winter', tag: 'Electric, clear and striking.',
+      found: 'Look for a cool-neutral undertone in medium depth. Luminous finishes keep the look clear.',
+      neu: 'Pure white|#FFFFFF;Black|#0F0F12;Navy|#14234A',
+      col: 'Hot pink|#E6197F;Cobalt|#1F4FD8;Emerald|#05A06B;Icy lemon|#F5F27A;Violet|#6A2BD1',
+      avoid: 'Dusty beige|#C9B49A;Muted olive|#7F7A52;Rust|#A9522E',
+      mk: 'Cherry red|#D3132F|Cream or satin;Hot pink|#E6197F;Bright cool pink|#E87AA0;Cobalt, violet and graphite|#4A4F7A',
+      acc: 'Silver or platinum|#C8CDD4|Cool metals;Sapphire|#1F4FD8;Amethyst|#6A2BD1;Pink topaz|#F08CB8',
+      hair: 'Soft black|#17181F;Deep cool brown|#3A2B28;Dark cherry brown|#4B1A22',
+      skip: 'Mousy ash blonde|#B8AD98|Mutes you;Golden honey|#C8963E|Too warm' }
+  ];
+  SEASONS.forEach(function (s) {
+    s.neu = P(s.neu); s.col = P(s.col); s.avoid = P(s.avoid); s.mk = P(s.mk);
+    s.acc = P(s.acc); s.hair = P(s.hair); s.skip = P(s.skip);
+    s.key = s.col[0].h;
+    s.band = s.neu.concat(s.col);
+  });
+
+  var QUIZ = [
+    { q: 'Look at the veins on your inner wrist in daylight.', o: [['Mostly green', { t: 2 }], ['Mostly blue or purple', { t: -2 }], ['Hard to tell', {}]] },
+    { q: 'Which jewelry metal flatters you more?', o: [['Gold', { t: 2 }], ['Silver', { t: -2 }], ['Both look fine', {}]] },
+    { q: 'Hold pure white, then cream, under your chin.', o: [['White looks better', { t: -1 }], ['Cream looks better', { t: 1 }], ['No real difference', {}]] },
+    { q: 'How does your skin react to the sun?', o: [['Tans easily with a golden glow', { t: 1 }], ['Burns or turns pink', { t: -1 }], ['It depends', {}]] },
+    { q: 'What is your natural hair color, before any dye?', o: [['Black or very dark brown', { v: 2 }], ['Medium brown', {}], ['Light brown or dark blonde', { v: -1 }], ['Blonde', { v: -2 }], ['Red or auburn', { t: 2 }]] },
+    { q: 'What are your eyes like?', o: [['Dark brown or black', { v: 1 }], ['Hazel, amber or golden brown', { t: 1 }], ['Blue, grey or icy', { t: -1, v: -1 }], ['Green or teal', { c: 1 }]] },
+    { q: 'How much contrast is there between your hair, skin and eyes?', o: [['High, they stand out from each other', { c: 2 }], ['Low, everything blends', { c: -2 }], ['Somewhere in the middle', {}]] },
+    { q: 'Which clothes get you the most compliments?', o: [['Vivid, saturated colors', { c: 2 }], ['Muted, dusty colors', { c: -2 }], ['Both', {}]] },
+    { q: 'How deep is your skin tone?', o: [['Very fair', { v: -2 }], ['Light to medium', { v: -1 }], ['Medium', {}], ['Tan or olive', { v: 1 }], ['Deep', { v: 2 }]] }
+  ];
+
+  function pick(t, v, c) {
+    var id;
+    var m = Math.max(Math.abs(v), Math.abs(c));
+    if (t === 0) {
+      id = v >= 0 ? 'soft-autumn' : 'soft-summer';
+    } else if (t > 0) {
+      if (m < 2) id = v >= 0 ? 'warm-autumn' : 'warm-spring';
+      else if (Math.abs(v) >= Math.abs(c)) id = v > 0 ? 'deep-autumn' : 'light-spring';
+      else id = c > 0 ? 'bright-spring' : 'soft-autumn';
+    } else {
+      if (m < 2) id = v >= 0 ? 'cool-winter' : 'cool-summer';
+      else if (Math.abs(v) >= Math.abs(c)) id = v > 0 ? 'deep-winter' : 'light-summer';
+      else id = c > 0 ? 'bright-winter' : 'soft-summer';
+    }
+    return id;
+  }
+
+  function bySeason(id) {
+    for (var i = 0; i < SEASONS.length; i++) if (SEASONS[i].id === id) return SEASONS[i];
+    return null;
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function okHex(h) { return /^#[0-9a-fA-F]{6}$/.test(h) ? h : '#888888'; }
+  function inkFor(hex) {
+    var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    var L = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return L > 0.6 ? '#14171c' : '#ffffff';
+  }
+
+  var app = document.getElementById('app');
+  var view = 'home', qi = 0, answers = [], tab = 'check', season = null, traits = null, saved = [], reg = [];
+
+  try {
+    var raw = localStorage.getItem('seasonedit-state');
+    if (raw) {
+      var st = JSON.parse(raw);
+      if (st && bySeason(st.id)) { season = bySeason(st.id); traits = st.traits || null; view = 'result'; }
+    }
+    var rs = localStorage.getItem('seasonedit-saved');
+    if (rs) { var arr = JSON.parse(rs); if (Array.isArray(arr)) saved = arr; }
+  } catch (e) {}
+
+  function persist() {
+    try {
+      localStorage.setItem('seasonedit-state', JSON.stringify(season ? { id: season.id, traits: traits } : null));
+      localStorage.setItem('seasonedit-saved', JSON.stringify(saved));
+    } catch (e) {}
+  }
+
+  function isSaved(id) { return saved.some(function (s) { return s.id === id; }); }
+
+  function homeHTML() {
+    var h = '<div class="topbar"><span class="brand">Seasonal Edit</span></div>';
+    h += '<div class="hero"><h1>Shop in the colors that suit you</h1>';
+    h += '<p class="muted">Find your color season, then see makeup, clothes, accessories and hair dye shades that match it.</p>';
+    h += '<button class="btn ink" data-act="start">Take the 9 question quiz</button></div>';
+    h += '<div class="group"><h3>Already know your season?</h3><div class="picker">';
+    ['Spring', 'Summer', 'Autumn', 'Winter'].forEach(function (f) { h += '<div class="fam">' + f + '</div>'; });
+    for (var r = 0; r < 3; r++) {
+      for (var f = 0; f < 4; f++) {
+        var s = SEASONS[f * 3 + r];
+        var a = okHex(s.col[0].h), b = okHex(s.neu[0].h);
+        h += '<button class="chip" data-act="pick" data-id="' + s.id + '" aria-label="' + esc(s.name) + '">';
+        h += '<span class="blk" style="background:linear-gradient(90deg,' + a + ' 0 50%,' + okHex(s.col[2].h) + ' 50% 100%)"></span>';
+        h += '<span class="lbl">' + esc(s.name.replace(s.fam, '').trim()) + '</span></button>';
+      }
+    }
+    h += '</div></div>';
+    h += '<p class="fine">Color analysis is a styling guide and the quiz is a starting point. Check results in daylight, and wear any color you love away from your face if it is off palette.</p>';
+    return h;
+  }
+
+  function quizHTML() {
+    var q = QUIZ[qi];
+    var h = '<div class="topbar"><span class="brand">Seasonal Edit</span><button class="linkish" data-act="home">Cancel</button></div>';
+    h += '<div class="group"><span class="qnum mono">Question ' + (qi + 1) + ' of ' + QUIZ.length + '</span>';
+    h += '<div class="bar"><i style="width:' + Math.round((qi / QUIZ.length) * 100) + '%"></i></div></div>';
+    h += '<h2>' + esc(q.q) + '</h2><div class="opts">';
+    q.o.forEach(function (o, i) { h += '<button class="opt" data-act="answer" data-i="' + i + '">' + esc(o[0]) + '</button>'; });
+    h += '</div>';
+    if (qi > 0) h += '<div><button class="linkish" data-act="back">Back</button></div>';
+    return h;
+  }
+
+  function itemHTML(it, cat, opts) {
+    opts = opts || {};
+    var h = '<div class="item"><span class="sw' + (opts.skip ? ' skip' : '') + '" style="background:' + okHex(it.h) + '"></span>';
+    h += '<div class="meta"><b>' + esc(it.n) + '</b>';
+    if (it.t) h += '<span>' + esc(it.t) + '</span>';
+    h += '<code>' + esc(it.h.toUpperCase()) + '</code></div>';
+    if (opts.skip) {
+      h += '<span class="tag">Skip</span>';
+    } else {
+      var id = season.id + '/' + cat + '/' + it.n;
+      reg.push({ id: id, cat: cat, n: it.n, h: it.h, s: season.name, t: it.t });
+      h += '<button class="save" data-act="save" data-i="' + (reg.length - 1) + '" aria-pressed="' + (isSaved(id) ? 'true' : 'false') + '">' + (isSaved(id) ? 'Saved' : 'Save') + '</button>';
+    }
+    return h + '</div>';
+  }
+  function group(title, items, cat, skip) {
+    var h = '<div class="group"><h3>' + esc(title) + '</h3>';
+    items.forEach(function (it) { h += itemHTML(it, cat, { skip: skip }); });
+    return h + '</div>';
+  }
+
+  /* Shade checker: compares a color to every season's palette in OKLab */
+  var chk = { hex: '#d9776c', name: '', cat: '' }, photoImg = null, marker = null, labCache = {}, swatches = [];
+
+  function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function toLab(hex) {
+    if (labCache[hex]) return labCache[hex];
+    var n = parseInt(hex.slice(1), 16), r = lin((n >> 16) & 255), g = lin((n >> 8) & 255), b = lin(n & 255);
+    var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    var m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    var s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    var out = [
+      0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+    ];
+    labCache[hex] = out;
+    return out;
+  }
+  function dist(a, b) {
+    var dl = (a[0] - b[0]) * 0.6, da = a[1] - b[1], db = a[2] - b[2];
+    return Math.sqrt(dl * dl + da * da + db * db) * 100;
+  }
+  function nearest(lab, list) {
+    var best = null;
+    list.forEach(function (it) {
+      var d = dist(lab, toLab(okHex(it.h)));
+      if (!best || d < best.d) best = { d: d, it: it };
+    });
+    return best;
+  }
+  function goodSet(s) { if (!s._good) s._good = s.neu.concat(s.col, s.mk, s.acc.slice(1), s.hair); return s._good; }
+  function badSet(s) { if (!s._bad) s._bad = s.avoid.concat(s.skip); return s._bad; }
+  function warmFam(f) { return f === 'Spring' || f === 'Autumn'; }
+
+  function verdictHTML(hex) {
+    var lab = toLab(hex), best = null, mine = null;
+    SEASONS.forEach(function (s) {
+      var r = { s: s, g: nearest(lab, goodSet(s)), b: nearest(lab, badSet(s)) };
+      if (!best || r.g.d < best.g.d) best = r;
+      if (s === season) mine = r;
+    });
+    var alt = nearest(lab, catSet(season, chk.cat));
+    var d = mine.g.d, bd = mine.b.d, level, text;
+    if (bd < d - 3 && bd <= 16) {
+      level = 'no';
+      text = 'This sits close to ' + mine.b.it.n + ', a shade to skip in ' + season.name + '.';
+    } else if (d <= 9) {
+      level = 'yes';
+      text = 'It matches ' + mine.g.it.n + ' in your palette.';
+    } else if (d <= 16 && d <= best.g.d + 6) {
+      level = 'close';
+      text = 'It is near ' + mine.g.it.n + '. It should work, especially in a sheer formula.';
+    } else {
+      level = 'no';
+      text = 'It is a better match for ' + best.s.name + '.';
+    }
+    var L = { yes: ['Success: in your palette', 'var(--good)'], close: ['Close, should work', 'var(--warn)'], no: ['Not in your palette', 'var(--bad)'] }[level];
+    var sid = 'check/' + hex + '/' + chk.name;
+    var h = '<div class="verdict"><span class="pill" style="--vc:' + L[1] + '">' + L[0] + '</span>';
+    h += '<div class="pair"><div class="duo"><span class="sw" style="background:' + okHex(hex) + '"></span><span class="fine">' + esc(chk.name || 'Your shade') + '<br>' + esc(hex.toUpperCase()) + '</span></div>';
+    if (level !== 'yes') {
+      h += '<div class="duo"><span class="sw" style="background:' + okHex(alt.it.h) + '"></span><span class="fine">Try instead: ' + esc(alt.it.n) + '<br>' + esc(alt.it.h.toUpperCase()) + '</span></div>';
+    }
+    h += '</div><p>' + esc(text) + '</p>';
+    var same = warmFam(best.s.fam) === warmFam(season.fam), pal = '';
+    if (level !== 'no') {
+      pal = best.s === season ? 'This shade is part of the ' + season.name + ' palette.' : 'Its closest match overall is in ' + best.s.name + '.';
+    } else if (best.s !== season) {
+      pal = 'This shade is closest to the ' + best.s.name + ' palette' + (same ? ', which shares your undertone.' : '.');
+    }
+    if (pal) h += '<p class="fine">' + esc(pal) + '</p>';
+    h += '<button class="btn ghost" data-act="savecheck" style="align-self:flex-start">' + (isSaved(sid) ? 'Saved to my list' : 'Save to my list') + '</button></div>';
+    return h;
+  }
+
+  function checkHTML() {
+    var cats = [['', 'Any'], ['lips', 'Lips'], ['cheeks', 'Cheeks'], ['eyes', 'Eyes'], ['face', 'Face'], ['nails', 'Nails'], ['hair', 'Hair dye'], ['clothing', 'Clothing'], ['accessory', 'Accessory']];
+    var h = '<div class="check"><div class="note"><b>Scan a shade.</b> Take a photo of the product or its swatch, tap the exact color, and see if it fits ' + esc(season.name) + '. Everything runs on your phone and the photo is never uploaded. The app cannot read labels, so type the name if you want it saved.</div>';
+    h += '<div class="scanbtns"><label class="filebtn btn"><input type="file" id="cam" accept="image/*" capture="environment" class="sr">Take a photo</label>';
+    h += '<label class="filebtn btn ghost"><input type="file" id="file" accept="image/*" class="sr">Choose a photo</label></div>';
+    if (photoImg) {
+      h += '<div class="group"><canvas id="photo" aria-label="Your photo. Tap a color to check it."></canvas><span class="fine">Tap the shade in the photo to sample it, or use one of the colors found in it.</span>';
+      if (swatches.length) {
+        h += '<div class="chips">';
+        swatches.forEach(function (x) { h += '<button type="button" class="cchip" data-act="usecolor" data-h="' + x + '" style="background:' + x + '" aria-label="Use color ' + x.toUpperCase() + '"></button>'; });
+        h += '</div>';
+      }
+      h += '</div>';
+    }
+    h += '<div class="group"><span class="lbl2">What is it?</span><div class="cats">';
+    cats.forEach(function (c) { h += '<button type="button" class="cat" data-act="cat" data-c="' + c[0] + '" aria-pressed="' + (chk.cat === c[0] ? 'true' : 'false') + '">' + c[1] + '</button>'; });
+    h += '</div></div>';
+    h += '<div class="group"><label class="lbl2" for="shadename">Name (optional)</label><div class="field"><input type="text" id="shadename" placeholder="e.g. Fenty Gloss Bomb in Fenty Glow" value="' + esc(chk.name) + '" autocomplete="off"></div></div>';
+    h += '<div class="group"><label class="lbl2" for="hex">Color</label><div class="field"><input type="color" id="pick" value="' + chk.hex + '" aria-label="Color picker"><input type="text" id="hex" value="' + chk.hex.toUpperCase() + '" maxlength="7" autocomplete="off" spellcheck="false"></div></div>';
+    h += '<div id="verdict" aria-live="polite">' + verdictHTML(chk.hex) + '</div></div>';
+    return h;
+  }
+
+  function drawPhoto() {
+    var c = document.getElementById('photo');
+    if (!c || !photoImg) return;
+    var sc = Math.min(1, 720 / photoImg.width);
+    c.width = Math.max(1, Math.round(photoImg.width * sc));
+    c.height = Math.max(1, Math.round(photoImg.height * sc));
+    var x = c.getContext('2d');
+    x.drawImage(photoImg, 0, 0, c.width, c.height);
+    if (marker) {
+      var px = marker.x * c.width, py = marker.y * c.height;
+      x.lineWidth = 3; x.strokeStyle = '#ffffff';
+      x.beginPath(); x.arc(px, py, 11, 0, Math.PI * 2); x.stroke();
+      x.lineWidth = 1.5; x.strokeStyle = '#000000';
+      x.beginPath(); x.arc(px, py, 13, 0, Math.PI * 2); x.stroke();
+    }
+  }
+  function afterRender() { if (view === 'result' && tab === 'check') drawPhoto(); }
+  function loadPhoto(file) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () { photoImg = img; marker = null; swatches = extractColors(img); if (swatches[0]) chk.hex = swatches[0]; render(); try { URL.revokeObjectURL(url); } catch (e) {} };
+    img.src = url;
+  }
+
+  /* On-device helpers for the shade scan */
+  function catSet(s, cat) {
+    var m = { lips: s.mk.slice(0, 2), cheeks: s.mk.slice(2, 3), eyes: s.mk.slice(3, 4), face: s.mk.slice(0, 3), nails: s.mk.slice(0, 3), hair: s.hair, clothing: s.neu.concat(s.col), accessory: s.acc }[cat];
+    return m && m.length ? m : goodSet(s);
+  }
+  function savedCat(c) { return c === 'hair' ? 'Hair dye' : (c === 'clothing' ? 'Clothes' : (c === 'accessory' ? 'Accessories' : 'Makeup')); }
+  function toHex(r, g, b) {
+    return '#' + [r, g, b].map(function (v) { var t = Math.round(v).toString(16); return t.length < 2 ? '0' + t : t; }).join('');
+  }
+  /* Finds up to six distinct colors, favoring saturated pixels near the middle of the photo */
+  function extractColors(img) {
+    var W = 64, H = Math.max(1, Math.round(64 * img.height / img.width));
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var cx = cv.getContext('2d');
+    cx.drawImage(img, 0, 0, W, H);
+    var d;
+    try { d = cx.getImageData(0, 0, W, H).data; } catch (e) { return []; }
+    var bins = {};
+    for (var py = 0; py < H; py++) {
+      for (var px = 0; px < W; px++) {
+        var i = (py * W + px) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+        var mx = Math.max(r, g, b), mn = Math.min(r, g, b), chroma = (mx - mn) / 255;
+        if ((mx > 238 && chroma < 0.08) || mx < 25) continue;
+        var dx = (px / W - 0.5) * 2, dy = (py / H - 0.5) * 2;
+        var w = (1 - Math.min(1, Math.sqrt(dx * dx + dy * dy)) * 0.6) * (0.3 + chroma);
+        var k = (r >> 4) + ',' + (g >> 4) + ',' + (b >> 4);
+        var e2 = bins[k] || (bins[k] = { n: 0, w: 0, r: 0, g: 0, b: 0 });
+        e2.n++; e2.w += w; e2.r += r; e2.g += g; e2.b += b;
+      }
+    }
+    var arr = Object.keys(bins).map(function (k) {
+      var e3 = bins[k];
+      return { w: e3.w, hex: toHex(e3.r / e3.n, e3.g / e3.n, e3.b / e3.n) };
+    }).sort(function (a, c) { return c.w - a.w; });
+    var out = [];
+    arr.forEach(function (a) {
+      if (out.length >= 6) return;
+      var lab = toLab(a.hex);
+      if (out.every(function (o) { return dist(lab, toLab(o)) > 7; })) out.push(a.hex);
+    });
+    return out;
+  }
+
+  function panelHTML() {
+    var s = season, h = '';
+    reg = [];
+    if (tab === 'check') {
+      h += checkHTML();
+    } else if (tab === 'clothes') {
+      h += '<div class="note"><b>Fitting room test.</b> Hold the garment under your chin in daylight. Your skin should look even and your eyes brighter, not shadowed.</div>';
+      h += group('Neutrals', s.neu, 'Clothes');
+      h += group('Colors to lead with', s.col, 'Clothes');
+      h += group('Skip near your face', s.avoid, 'Clothes', true);
+    } else if (tab === 'makeup') {
+      h += '<div class="note"><b>Foundation.</b> ' + esc(s.found) + ' Swatch on your jawline and check it by a window.</div>';
+      h += group('Lips', s.mk.slice(0, 2), 'Makeup');
+      h += group('Cheeks', s.mk.slice(2, 3), 'Makeup');
+      h += group('Eyes', s.mk.slice(3, 4), 'Makeup');
+    } else if (tab === 'acc') {
+      h += '<div class="note"><b>Easy win.</b> Metal tone matters most. Lay a chain against your neck and see if your skin looks warmer or cooler than before.</div>';
+      h += group('Metals', s.acc.slice(0, 1), 'Accessories');
+      h += group('Stones and accent colors', s.acc.slice(1), 'Accessories');
+    } else if (tab === 'hair') {
+      h += '<div class="note"><b>Before you dye.</b> Bring these swatches to a colorist, since results depend on your starting shade. At home, do a patch test and a strand test first.</div>';
+      h += group('Shades to ask for', s.hair, 'Hair dye');
+      h += group('Shades to skip', s.skip, 'Hair dye', true);
+    } else {
+      if (!saved.length) {
+        h += '<div class="empty">Nothing saved yet. Tap Save on any shade and it shows up here for your next shopping trip.</div>';
+      } else {
+        var cats = ['Clothes', 'Makeup', 'Accessories', 'Hair dye'];
+        cats.forEach(function (c) {
+          var list = saved.filter(function (x) { return x.cat === c; });
+          if (!list.length) return;
+          h += '<div class="group"><h3>' + c + '</h3>';
+          list.forEach(function (it) {
+            var idx = reg.push(it) - 1;
+            h += '<div class="item"><span class="sw" style="background:' + okHex(it.h) + '"></span><div class="meta"><b>' + esc(it.n) + '</b><span>' + esc(it.s) + '</span><code>' + esc(String(it.h).toUpperCase()) + '</code></div>';
+            h += '<button class="save" data-act="unsave" data-i="' + idx + '">Remove</button></div>';
+          });
+          h += '</div>';
+        });
+      }
+    }
+    return h;
+  }
+
+  function resultHTML() {
+    var s = season;
+    var h = '<div class="topbar"><span class="brand">Seasonal Edit</span><div style="display:flex;gap:0.5rem"><button class="btn ghost" data-act="start">Retake quiz</button><button class="btn ghost" data-act="home">Seasons</button></div></div>';
+    h += '<div class="band">';
+    s.band.forEach(function (c) { h += '<i style="background:' + okHex(c.h) + '"></i>'; });
+    h += '</div><div class="group"><h3>Your color season</h3><h1>' + esc(s.name) + '</h1><p class="muted">' + esc(s.tag) + '</p></div>';
+    if (traits) {
+      h += '<div class="traits"><span class="trait">' + esc(traits.temp) + ' undertone</span><span class="trait">' + esc(traits.depth) + ' depth</span><span class="trait">' + esc(traits.clarity) + '</span></div>';
+    }
+    var tabs = [['check', 'Scan a shade'], ['clothes', 'Clothes'], ['makeup', 'Makeup'], ['acc', 'Accessories'], ['hair', 'Hair dye'], ['list', 'Saved (' + saved.length + ')']];
+    h += '<div class="tabs" role="tablist">';
+    tabs.forEach(function (t) {
+      h += '<button class="tab" role="tab" data-act="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0] ? 'true' : 'false') + '">' + t[1] + '</button>';
+    });
+    h += '</div><div class="panel" role="tabpanel">' + panelHTML() + '</div>';
+    h += '<p class="fine">Swatches are on-screen approximations. Screens differ, so compare to the real product in daylight before you buy.</p>';
+    return h;
+  }
+
+  function render() {
+    var root = document.documentElement.style;
+    if (view === 'result' && season) {
+      root.setProperty('--season', season.key);
+      root.setProperty('--on-season', inkFor(season.key));
+      app.innerHTML = resultHTML();
+      afterRender();
+    } else {
+      root.setProperty('--season', 'var(--ink)');
+      root.setProperty('--on-season', 'var(--on-ink)');
+      app.innerHTML = view === 'quiz' ? quizHTML() : homeHTML();
+    }
+  }
+
+  function finish() {
+    var t = 0, v = 0, c = 0;
+    answers.forEach(function (a, i) {
+      var e = QUIZ[i].o[a][1];
+      t += e.t || 0; v += e.v || 0; c += e.c || 0;
+    });
+    season = bySeason(pick(t, v, c));
+    traits = {
+      temp: t > 0 ? 'Warm' : (t < 0 ? 'Cool' : 'Neutral'),
+      depth: v <= -2 ? 'Light' : (v >= 2 ? 'Deep' : 'Medium'),
+      clarity: c >= 2 ? 'Clear and bright' : (c <= -2 ? 'Soft and muted' : 'Balanced clarity')
+    };
+    tab = 'check';
+    view = 'result';
+    persist();
+  }
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    if (act === 'start') { view = 'quiz'; qi = 0; answers = []; }
+    else if (act === 'home') { view = 'home'; }
+    else if (act === 'answer') {
+      answers[qi] = parseInt(el.getAttribute('data-i'), 10);
+      if (qi >= QUIZ.length - 1) finish(); else qi++;
+    }
+    else if (act === 'back') { if (qi > 0) qi--; }
+    else if (act === 'pick') { season = bySeason(el.getAttribute('data-id')); traits = null; tab = 'check'; view = 'result'; persist(); }
+    else if (act === 'tab') { tab = el.getAttribute('data-t'); }
+    else if (act === 'cat') { chk.cat = el.getAttribute('data-c') || ''; }
+    else if (act === 'usecolor') { var uh = normHex(el.getAttribute('data-h') || ''); if (uh) chk.hex = uh; }
+    else if (act === 'savecheck') {
+      var sid = 'check/' + chk.hex + '/' + chk.name;
+      if (isSaved(sid)) saved = saved.filter(function (x) { return x.id !== sid; });
+      else saved.push({ id: sid, cat: savedCat(chk.cat), n: chk.name || 'Checked shade', h: chk.hex, s: season.name, t: '' });
+      persist();
+    }
+    else if (act === 'save') {
+      var it = reg[parseInt(el.getAttribute('data-i'), 10)];
+      if (it) {
+        if (isSaved(it.id)) saved = saved.filter(function (x) { return x.id !== it.id; });
+        else saved.push(it);
+        persist();
+      }
+    }
+    else if (act === 'unsave') {
+      var u = reg[parseInt(el.getAttribute('data-i'), 10)];
+      if (u) { saved = saved.filter(function (x) { return x.id !== u.id; }); persist(); }
+    }
+    var keepY = (act === 'tab' || act === 'save' || act === 'unsave' || act === 'savecheck' || act === 'cat' || act === 'usecolor') ? window.scrollY : 0;
+    render();
+    window.scrollTo(0, keepY);
+  });
+
+  render();
+  function normHex(s) {
+    s = String(s).trim().replace(/^#/, '');
+    if (/^[0-9a-fA-F]{3}$/.test(s)) s = s.split('').map(function (c) { return c + c; }).join('');
+    return /^[0-9a-fA-F]{6}$/.test(s) ? '#' + s.toLowerCase() : null;
+  }
+  function syncCheck(skip) {
+    var v = document.getElementById('verdict');
+    if (v) v.innerHTML = verdictHTML(chk.hex);
+    var p = document.getElementById('pick'), x = document.getElementById('hex');
+    if (p && skip !== 'pick') p.value = chk.hex;
+    if (x && skip !== 'hex') x.value = chk.hex.toUpperCase();
+  }
+  app.addEventListener('input', function (e) {
+    var id = e.target.id;
+    if (id === 'pick') { chk.hex = e.target.value; syncCheck('pick'); }
+    else if (id === 'hex') { var hx = normHex(e.target.value); if (hx) { chk.hex = hx; syncCheck('hex'); } }
+    else if (id === 'shadename') {
+      chk.name = e.target.value;
+      var v = document.getElementById('verdict');
+      if (v) v.innerHTML = verdictHTML(chk.hex);
+    }
+  });
+  app.addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (e.target.id === 'file' || e.target.id === 'cam') loadPhoto(f);
+  });
+  app.addEventListener('pointerdown', function (e) {
+    var c = e.target;
+    if (!c || c.id !== 'photo') return;
+    var rect = c.getBoundingClientRect();
+    var x = Math.round((e.clientX - rect.left) * c.width / rect.width);
+    var y = Math.round((e.clientY - rect.top) * c.height / rect.height);
+    marker = null;
+    drawPhoto();
+    var sx = Math.max(0, Math.min(c.width - 9, x - 4)), sy = Math.max(0, Math.min(c.height - 9, y - 4));
+    var d = c.getContext('2d').getImageData(sx, sy, 9, 9).data, r = 0, g = 0, b = 0, n = d.length / 4;
+    for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+    function hx2(v) { var s = Math.round(v / n).toString(16); return s.length < 2 ? '0' + s : s; }
+    chk.hex = '#' + hx2(r) + hx2(g) + hx2(b);
+    marker = { x: x / c.width, y: y / c.height };
+    drawPhoto();
+    syncCheck();
+  });
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body></html>
